@@ -13,7 +13,7 @@
 
 ## Device behavior
 
-- **Hot water availability.** Block 27 param 23 rises during a reheat; whether it falls with draws, and the meaning of its values, is not yet confirmed. See [hot water availability](../hardware/hot-water-availability.md).
+- **Hot water availability.** Block 27 param 23 falls with a large draw and rises during the reheat (seen on an HPTS-66). Still open: what the levels measure, whether the official app's gauge uses the same value, and one unexplained 0 read right after a reconnect. See [hot water availability](../hardware/hot-water-availability.md).
 - **Tank temperature.** No known BLE field; the official app reads none. Leads: the [panel experiment](../hardware/maintenance-display.md) (planned, not run) and a fresh empirical approach.
 - **GUEST mode.** Mode 3 has never been observed written by anything. It is not writable until an observed write exists.
 - **VACATION countdown.** p17 holds the set days during Vacation (verified), but its decrement tick and the handbook's 9-hour revert were not observed.

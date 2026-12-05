@@ -57,7 +57,8 @@ Setpoint writes: 95 to 130 F. Writable modes: HYBRID, HEAT_PUMP, ELECTRIC, VACAT
 What else is known:
 
 - **Blocks.** Blocks 0-3, 11 and 21-28 answer a one-word read. Block 8 does not.
-- **Reads.** Every inherited field decoded to a sensible value at the inherited location. The setpoint read agreed with the panel and the mode read agreed with the cloud. The serial agreed with the cloud. Power read 356 W with the compressor running and 0 after it stopped. Energy rose while the compressor ran. Hot water availability read 5.
+- **Reads.** Every inherited field decoded to a sensible value at the inherited location. The setpoint read agreed with the panel and the mode read agreed with the cloud. The serial agreed with the cloud. Power read 356 W with the compressor running and 0 after it stopped. Energy rose while the compressor ran.
+- **Hot water availability.** Fell from 10 to 0 within 8 minutes of a bathtub fill and rose back to 5 and then 10 over a 6.8-hour compressor reheat. It can alternate between adjacent values at a boundary ([hot water availability](hardware/hot-water-availability.md)).
 - **Mode writes.** HYBRID, HEAT_PUMP, ELECTRIC and VACATION were each written and read back, returning to HYBRID after each. ELECTRIC written with 3 days read back 3 days remaining, and VACATION written with 7 days read back 7 days remaining.
 - **Vacation countdown outside Vacation.** Block 11 param 17 read 100 while HYBRID was active, so read it only while the mode matches, as on the HPTS-50.
 - **Setpoint writes.** Not exercised on this firmware, so the inherited grade is demoted to `unverified` and the library refuses them.
