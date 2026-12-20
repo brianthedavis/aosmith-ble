@@ -292,12 +292,17 @@ async def test_a_block_span_wider_than_one_read_is_refused():
 
 
 def _block27(
-    cmd: bytes, power: int, energy: tuple[int, int, int], availability: int
+    cmd: bytes,
+    power: int,
+    energy: tuple[int, int, int],
+    availability: int,
+    extra: dict[int, int] | None = None,
 ) -> bytes:
     """A Block 27 reply for the span `cmd` asked for, carrying params 6-9
-    and 23 where that span covers them."""
+    and 23 (plus any `extra` params) where that span covers them."""
     start, count = cmd[4], cmd[5]
     values = {6: power, 7: energy[0], 8: energy[1], 9: energy[2], 23: availability}
+    values.update(extra or {})
     words = [values.get(start + i, 0) for i in range(count)]
     payload = b"".join(w.to_bytes(2, "big") for w in words)
     body = (
@@ -326,6 +331,44 @@ async def test_block27_fields_come_from_one_read_at_start_6():
     assert features[FieldName.HOT_WATER_AVAILABILITY].value is HotWaterAvailability.HIGH
     reads_27 = [c for c in client._client.written if c[1] == 0xA0 and c[3] == 27]
     assert reads_27 == [p.read_request(27, 6, 18)]
+
+
+async def test_energy_levels_decode_from_the_same_block27_read():
+    block11 = _block11_response(0x331C, 0, Mode.HYBRID, 0, 0, 0)
+    base = _responder(block11, _fault_healthy_response())
+
+    def responder(cmd: bytes) -> list[bytes]:
+        if cmd[:4] == bytes([0xBD, 0xA0, 0x07, 27]):
+            # params 10-12 and 13-15 are 48-bit values, high word first
+            extra = {10: 0, 11: 0, 12: 1258, 13: 0, 14: 1, 15: 0x0004}
+            return [_block27(cmd, 0, (0, 0, 1), 5, extra)]
+        return base(cmd)
+
+    client = _client_with_matched_profile(responder)
+    features = await client.async_get_state(min_trust=Trust.PARTIAL)
+
+    assert features[FieldName.PRESENT_ENERGY_LEVEL].value == 1258
+    assert features[FieldName.TOTAL_ENERGY_LEVEL].value == 65540
+    assert features[FieldName.PRESENT_ENERGY_LEVEL].trust is Trust.PARTIAL
+    reads_27 = [c for c in client._client.written if c[1] == 0xA0 and c[3] == 27]
+    assert reads_27 == [p.read_request(27, 6, 18)]
+
+
+async def test_energy_levels_all_ones_is_no_value():
+    block11 = _block11_response(0x331C, 0, Mode.HYBRID, 0, 0, 0)
+    base = _responder(block11, _fault_healthy_response())
+
+    def responder(cmd: bytes) -> list[bytes]:
+        if cmd[:4] == bytes([0xBD, 0xA0, 0x07, 27]):
+            extra = {i: 0xFFFF for i in range(10, 16)}
+            return [_block27(cmd, 0, (0, 0, 1), 5, extra)]
+        return base(cmd)
+
+    client = _client_with_matched_profile(responder)
+    features = await client.async_get_state(min_trust=Trust.PARTIAL)
+
+    assert features[FieldName.PRESENT_ENERGY_LEVEL].value is None
+    assert features[FieldName.TOTAL_ENERGY_LEVEL].value is None
 
 
 async def test_availability_is_absent_at_the_default_trust():

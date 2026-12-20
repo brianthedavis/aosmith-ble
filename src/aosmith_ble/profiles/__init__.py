@@ -83,6 +83,8 @@ class FieldName(StrEnum):
     POWER_W = "power_w"
     ENERGY_WH = "energy_wh"
     HOT_WATER_AVAILABILITY = "hot_water_availability"
+    PRESENT_ENERGY_LEVEL = "present_energy_level"
+    TOTAL_ENERGY_LEVEL = "total_energy_level"
 
 
 class FieldScope(Enum):

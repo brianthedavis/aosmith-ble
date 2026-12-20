@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `present_energy_level` and `total_energy_level` fields (Block 27 params
+  10-12 and 13-15), graded `partial`. They come from the Block 27 read the
+  library already makes, so they add no Bluetooth traffic.
 - `WriteUnconfirmedError`, raised when a write is not acknowledged and a
   readback cannot show it took effect.
 
