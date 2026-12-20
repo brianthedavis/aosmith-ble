@@ -13,7 +13,7 @@ nav = [
   ] },
   { "Hardware" = [
     "hardware/operating-limits.md", "hardware/maintenance-display.md",
-    "hardware/hot-water-availability.md",
+    "hardware/hot-water-availability.md", "hardware/tank-energy-level.md",
   ] },
   { "Research" = [
     "research/index.md", "research/methodology.md", "research/open-questions.md",

@@ -26,7 +26,15 @@ def test_hpts50_profile_field_trust_grades():
     assert profile.field_map["power_w"].read is Trust.OK
     assert profile.field_map["energy_wh"].read is Trust.OK
     assert profile.field_map["hot_water_availability"].read is Trust.PARTIAL
-    for name in ("power_w", "energy_wh", "hot_water_availability"):
+    assert profile.field_map["present_energy_level"].read is Trust.PARTIAL
+    assert profile.field_map["total_energy_level"].read is Trust.PARTIAL
+    for name in (
+        "power_w",
+        "energy_wh",
+        "hot_water_availability",
+        "present_energy_level",
+        "total_energy_level",
+    ):
         assert profile.field_map[name].write is Trust.UNSUPPORTED
 
 
@@ -99,6 +107,8 @@ def test_hpts50_state_fields_exclude_model_and_serial():
         FieldName.POWER_W,
         FieldName.ENERGY_WH,
         FieldName.HOT_WATER_AVAILABILITY,
+        FieldName.PRESENT_ENERGY_LEVEL,
+        FieldName.TOTAL_ENERGY_LEVEL,
     }
 
 

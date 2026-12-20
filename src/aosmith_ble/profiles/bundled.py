@@ -97,6 +97,18 @@ _HPTS50_6_3 = Profile(
                 block=27, param=23, words=1, codec="availability", read=Trust.PARTIAL
             ),
         ),
+        # The vendor's OADR_GRID_PRESENT/TOTAL_ENERGY_LEVEL. Observed to track
+        # the energy still needed to reheat (present) against the tank's
+        # capacity (total); the units and the meaning are unverified, see
+        # docs/hardware/tank-energy-level.md.
+        (
+            FieldName.PRESENT_ENERGY_LEVEL,
+            FieldSpec(block=27, param=10, words=3, codec="u48", read=Trust.PARTIAL),
+        ),
+        (
+            FieldName.TOTAL_ENERGY_LEVEL,
+            FieldSpec(block=27, param=13, words=3, codec="u48", read=Trust.PARTIAL),
+        ),
     ),
 )
 

@@ -672,5 +672,7 @@ def test_field_name_has_one_member_per_bundled_field():
         "power_w",
         "energy_wh",
         "hot_water_availability",
+        "present_energy_level",
+        "total_energy_level",
     }
     assert {member.value for member in FieldName} == expected
