@@ -556,3 +556,29 @@ async def test_writes_refuse_cleanly_when_fault_is_not_readable_at_ok_trust():
         await client.async_set_setpoint(120.0)
     write_prefix = p.write_request(11, 0, b"\x00\x00")[:2]
     assert not any(cmd[:2] == write_prefix for cmd in client._client.written)
+
+
+@pytest.mark.parametrize(("target", "word"), [(119, 0x3055), (120, 0x30E4)])
+async def test_hpts66_setpoint_write_and_readback(target, word):
+    responses = _healthy_state_responses()
+    payload = word.to_bytes(2, "big")
+    expected = p.write_request(11, 0, payload)
+
+    def responder(cmd: bytes) -> list[bytes]:
+        if cmd == p.read_request(11, 0, 20):
+            return [responses["block11"]]
+        if cmd == p.fault_read_request():
+            return [responses["fault"]]
+        if _is_block27_read(cmd):
+            return [_block27_reply(cmd)]
+        if cmd == expected:
+            return [crc_mod.frame(bytes.fromhex("db02070b0080"))]
+        if cmd == p.read_request(11, 0, 1):
+            return [_read_response(11, 0, payload)]
+        raise AssertionError("Unexpected request")
+
+    client = _client_with_matched_profile(responder)
+    client._profile = BUNDLED_PROFILES["hpts66-6.0"]
+    await client.async_set_setpoint(target)
+    assert client._client.written.count(expected) == 1
+    assert client._client.written[-1] == p.read_request(11, 0, 1)
