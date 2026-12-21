@@ -140,8 +140,8 @@ def test_hpts66_profile_inherits_hpts50_addresses():
 def test_hpts66_profile_write_grades():
     profile = BUNDLED_PROFILES["hpts66-6.0"]
     assert profile.field_map["mode"].write is Trust.OK
-    # Inherited and never exercised on this firmware.
-    assert profile.field_map["setpoint"].write is Trust.UNVERIFIED
+    assert profile.field_map[FieldName.SETPOINT].write is Trust.OK
+    assert profile.min_setpoint_f == 95
     assert Mode.GUEST not in profile.writable_modes
     assert profile.max_setpoint_f == 130
     assert profile.allow_extended_max is False

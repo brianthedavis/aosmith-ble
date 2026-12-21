@@ -9,8 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `hpts66-6.0`, a profile for the HPTS-66 on firmware 6.0. It inherits the
-  `hpts50-6.3` field locations. Mode writes are graded `ok`; setpoint writes
-  are `unverified` and refused.
+  `hpts50-6.3` field locations. Mode and setpoint writes are graded `ok`
+  after hardware verification.
 - `present_energy_level` and `total_energy_level` fields (Block 27 params
   10-12 and 13-15), graded `partial`. They come from the Block 27 read the
   library already makes, so they add no Bluetooth traffic.

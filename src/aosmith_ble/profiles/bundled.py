@@ -120,9 +120,9 @@ HPTS66_MODEL_BYTES = bytes.fromhex("50485354362d0036")
 # field locations as hpts50-6.3: setpoint, mode, fault, serial, power,
 # energy and availability decoded at the inherited addresses and agreed
 # with the panel. MODE is redeclared at write=OK because HYBRID, HEAT_PUMP,
-# ELECTRIC and VACATION were each written and read back on this unit. The
-# setpoint write is inherited, so resolve_inherits demotes it to UNVERIFIED:
-# it was not exercised on this firmware.
+# ELECTRIC and VACATION were each written and read back on this unit.
+# SETPOINT was verified on another HPTS-66 running 6.0 in HYBRID mode:
+# 120 F (0x30E4) -> 119 F (0x3055) -> 120 F, both acked and read back.
 _HPTS66_6_0 = Profile(
     id="hpts66-6.0",
     match=Match(model=HPTS66_MODEL_BYTES, firmware=(6, 0)),
@@ -132,6 +132,12 @@ _HPTS66_6_0 = Profile(
     allow_extended_max=False,
     writable_modes=(Mode.HYBRID, Mode.HEAT_PUMP, Mode.ELECTRIC, Mode.VACATION),
     fields=(
+        (
+            FieldName.SETPOINT,
+            FieldSpec(
+                block=11, param=0, words=1, codec="c256", read=Trust.OK, write=Trust.OK
+            ),
+        ),
         (
             FieldName.MODE,
             FieldSpec(
